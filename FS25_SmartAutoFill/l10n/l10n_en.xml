@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<l10n>
+    <texts>
+        <text name="input_SAF_OPEN_MENU" text="Open Smart AutoFill menu" />
+        <text name="saf_ui_title" text="Smart AutoFill" />
+        <text name="saf_ui_status" text="Status" />
+        <text name="saf_ui_enabled" text="Enabled" />
+        <text name="saf_ui_disabled" text="Disabled" />
+        <text name="saf_ui_product" text="Default" />
+        <text name="saf_ui_none" text="None" />
+        <text name="saf_ui_choose" text="Default product" />
+        <text name="saf_ui_start" text="Activate / restart all" />
+        <text name="saf_ui_stop" text="Disable all" />
+        <text name="saf_ui_productTitle" text="Choose a bulk or liquid product" />
+        <text name="saf_ui_productHint" text="This changes only the default product. Other vehicles keep their specific assignments." />
+        <text name="saf_ui_mainHint" text="Vehicle assignments override the default. Activate / restart all applies to all configured vehicles." />
+        <text name="saf_ui_selected" text="selected" />
+        <text name="saf_ui_noProducts" text="No bulk or liquid products are available." />
+        <text name="saf_ui_close" text="Close" />
+        <text name="saf_ui_error" text="Automatic loading is unavailable. Reload the game and check the log." />
+        <text name="saf_ui_consoleHint" text="Close the console to open the Smart AutoFill menu." />
+        <text name="saf_ui_notAvailable" text="The Smart AutoFill menu is not available right now." />
+        <text name="saf_ui_registered" text="Smart AutoFill menu shortcut ready." />
+        <text name="saf_ui_pause" text="Restart after unloading: 60 seconds" />
+        <text name="saf_ui_pausedUnits" text="Units paused" />
+        <text name="saf_ui_seconds" text="s" />
+        <text name="saf_ui_targets" text="Product per vehicle / compartment" />
+        <text name="saf_ui_assignments" text="Specific choices" />
+        <text name="saf_ui_onlyAssignments" text="Use vehicle assignments only" />
+        <text name="saf_ui_targetTitle" text="Choose vehicle / compartment" />
+        <text name="saf_ui_targetHint" text="A specific choice overrides the default product. Assignments last for this session." />
+        <text name="saf_ui_targetProductHint" text="Confirmation assigns the product only to this compartment and enables autofill." />
+        <text name="saf_ui_targetChoose" text="Choose product for this unit" />
+        <text name="saf_ui_useDefault" text="Use default product" />
+        <text name="saf_ui_otherTargets" text="Other vehicles" />
+        <text name="saf_ui_mainMenu" text="Main menu" />
+        <text name="saf_ui_unit" text="Compartment" />
+        <text name="saf_ui_noTargets" text="No compatible compartment belonging to your farm is available. Use a vehicle with a standard fill node or one already detected in a trigger." />
+        <text name="saf_ui_targetGone" text="This vehicle or compartment is no longer available to your farm." />
+        <text name="saf_ui_specific" text="Specific choice" />
+        <text name="saf_ui_fromDefault" text="Default choice" />
+        <text name="saf_ui_assignmentFailed" text="Unable to assign this product. Check that the vehicle is available, belongs to your farm and supports the product." />
+    </texts>
+</l10n>

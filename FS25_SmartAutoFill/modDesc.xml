@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<modDesc descVersion="104">
+    <author>Smart AutoFill - progetto didattico</author>
+    <version>0.7.1.0</version>
+    <title>
+        <en>Smart AutoFill</en>
+        <it>Smart AutoFill</it>
+    </title>
+    <description>
+        <en>Single-player bulk and liquid autofill. Text menu for owned trailers, containers and tanks. Saved choices per savegame, 60 s unloading cooldown with a small countdown above the speedometer. Ctrl + Alt + F.</en>
+        <it>Autofill single-player di sfusi e liquidi. Menu testuale dei rimorchi, container e cisterne acquistati. Scelte salvate per partita, pausa scarico 60 s con countdown sopra il tachimetro. Ctrl + Alt + F.</it>
+    </description>
+    <iconFilename>icon.dds</iconFilename>
+    <multiplayer supported="false" />
+    <l10n filenamePrefix="l10n/l10n" />
+    <actions>
+        <action name="SAF_OPEN_MENU" category="ONFOOT VEHICLE" axisType="HALF" />
+    </actions>
+    <inputBinding>
+        <actionBinding action="SAF_OPEN_MENU">
+            <binding device="KB_MOUSE_DEFAULT" input="KEY_lctrl KEY_lalt KEY_f" />
+        </actionBinding>
+    </inputBinding>
+    <extraSourceFiles>
+        <sourceFile filename="scripts/SmartAutoFillUnloadGuard.lua" />
+        <sourceFile filename="scripts/SmartAutoFill.lua" />
+        <sourceFile filename="scripts/SmartAutoFillFleet.lua" />
+        <sourceFile filename="scripts/SmartAutoFillMenu.lua" />
+        <sourceFile filename="scripts/SmartAutoFillSettings.lua" />
+        <sourceFile filename="scripts/SmartAutoFillScreen.lua" />
+        <sourceFile filename="scripts/SmartAutoFillCountdown.lua" />
+    </extraSourceFiles>
+</modDesc>

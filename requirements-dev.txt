@@ -1,0 +1,2 @@
+# Solo test di sviluppo; nessuna dipendenza Python per usare la mod in FS25.
+lupa==2.8

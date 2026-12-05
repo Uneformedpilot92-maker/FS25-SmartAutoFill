@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='utf-8'?>
+<GUI onCreate="onCreate" onOpen="onOpen" onClose="onClose">
+    <GuiElement profile="newLayer" />
+    <Bitmap profile="dialogFullscreenBg" />
+    <Bitmap profile="safPanel" size="1540px 940px" id="panelBackground">
+        <Text profile="safTitle" id="titleText" position="28px -20px" size="1484px 40px" text="" />
+        <Text profile="safText" id="statusText" position="28px -66px" size="1484px 28px" text="" />
+        <Bitmap profile="safLine" id="line1" position="28px -106px" size="1484px 2px" />
+        <Text profile="safHeading" id="fleetTitle" position="28px -120px" size="704px 26px" text="" />
+        <Text profile="safHeading" id="setupTitle" position="774px -120px" size="738px 26px" text="" />
+        <Button profile="safCard" id="card1" position="28px -158px" size="344px 238px" onClick="onCard1" text="">
+            <Text profile="safCardName" id="cardName1" position="14px -10px" size="316px 52px" text="" textMaxNumLines="2" />
+            <Text profile="safCardInfo" id="cardInfo1" position="14px -204px" size="316px 24px" text="" />
+            <Text profile="safSmallText" id="cardCapacity1" position="14px -80px" size="316px 28px" text="" />
+            <Text profile="safText" id="cardProducts1" position="14px -122px" size="316px 64px" text="" textMaxNumLines="3" />
+        </Button>
+        <Button profile="safCard" id="card2" position="388px -158px" size="344px 238px" onClick="onCard2" text="">
+            <Text profile="safCardName" id="cardName2" position="14px -10px" size="316px 52px" text="" textMaxNumLines="2" />
+            <Text profile="safCardInfo" id="cardInfo2" position="14px -204px" size="316px 24px" text="" />
+            <Text profile="safSmallText" id="cardCapacity2" position="14px -80px" size="316px 28px" text="" />
+            <Text profile="safText" id="cardProducts2" position="14px -122px" size="316px 64px" text="" textMaxNumLines="3" />
+        </Button>
+        <Button profile="safCard" id="card3" position="28px -410px" size="344px 238px" onClick="onCard3" text="">
+            <Text profile="safCardName" id="cardName3" position="14px -10px" size="316px 52px" text="" textMaxNumLines="2" />
+            <Text profile="safCardInfo" id="cardInfo3" position="14px -204px" size="316px 24px" text="" />
+            <Text profile="safSmallText" id="cardCapacity3" position="14px -80px" size="316px 28px" text="" />
+            <Text profile="safText" id="cardProducts3" position="14px -122px" size="316px 64px" text="" textMaxNumLines="3" />
+        </Button>
+        <Button profile="safCard" id="card4" position="388px -410px" size="344px 238px" onClick="onCard4" text="">
+            <Text profile="safCardName" id="cardName4" position="14px -10px" size="316px 52px" text="" textMaxNumLines="2" />
+            <Text profile="safCardInfo" id="cardInfo4" position="14px -204px" size="316px 24px" text="" />
+            <Text profile="safSmallText" id="cardCapacity4" position="14px -80px" size="316px 28px" text="" />
+            <Text profile="safText" id="cardProducts4" position="14px -122px" size="316px 64px" text="" textMaxNumLines="3" />
+        </Button>
+        <Text profile="safText" id="emptyText" position="42px -164px" size="660px 80px" text="" textMaxNumLines="3" />
+        <Button profile="safButton" id="previousButton" position="28px -666px" size="180px 42px" onClick="onPrevious" text="" />
+        <Text profile="safCenteredText" id="pageText" position="216px -672px" size="328px 30px" text="" />
+        <Button profile="safButton" id="nextButton" position="552px -666px" size="180px 42px" onClick="onNext" text="" />
+        <Text profile="safHeading" id="vehicleName" position="774px -162px" size="738px 65px" text="" textMaxNumLines="2" />
+        <Text profile="safText" id="vehicleInfo" position="774px -242px" size="738px 30px" text="" />
+        <Text profile="safSmallText" id="vehicleId" position="774px -286px" size="738px 50px" text="" textMaxNumLines="2" />
+        <Text profile="safHeading" id="unitLabel" position="774px -408px" size="738px 26px" text="" />
+        <MultiTextOption profile="safSelector" id="unitSelector" position="774px -440px" size="738px 42px" onClick="onUnitChanged" />
+        <Text profile="safHeading" id="productLabel" position="774px -500px" size="738px 26px" text="" />
+        <MultiTextOption profile="safSelector" id="productSelector" position="774px -532px" size="738px 42px" onClick="onProductChanged" />
+        <Button profile="safButton" id="applyButton" position="774px -590px" size="738px 44px" onClick="onApplyTarget" text="" />
+        <Text profile="safSmallText" id="currentText" position="774px -646px" size="738px 26px" text="" />
+        <Text profile="safSmallText" id="targetHint" position="774px -678px" size="738px 38px" text="" textMaxNumLines="2" />
+        <Bitmap profile="safLine" id="line2" position="28px -728px" size="1484px 2px" />
+        <Text profile="safHeading" id="defaultLabel" position="28px -742px" size="1484px 26px" text="" />
+        <MultiTextOption profile="safSelector" id="defaultSelector" position="28px -778px" size="440px 42px" onClick="onDefaultChanged" />
+        <Button profile="safButton" id="applyDefaultButton" position="486px -778px" size="246px 42px" onClick="onApplyDefault" text="" />
+        <Text profile="safSmallText" id="defaultHint" position="774px -778px" size="738px 44px" text="" textMaxNumLines="2" />
+        <Button profile="safButton" id="startButton" position="28px -842px" size="250px 44px" onClick="onStart" text="" />
+        <Button profile="safButton" id="stopButton" position="294px -842px" size="220px 44px" onClick="onStop" text="" />
+        <Button profile="safButton" id="saveButton" position="530px -842px" size="360px 44px" onClick="onSave" text="" />
+        <Button profile="safButton" id="refreshButton" position="906px -842px" size="250px 44px" onClick="onRefresh" text="" />
+        <Button profile="safButton" id="closeButton" position="1172px -842px" size="340px 44px" onClick="onClickBack" text="" inputAction="MENU_BACK" isTriggerableByGlobalAction="true" hideKeyboardGlyph="true" />
+        <Text profile="safSmallText" id="messageText" position="28px -902px" size="1484px 26px" text="" />
+        <Text profile="safSmallText" id="vehicleChoices" position="774px -354px" size="738px 30px" text="" />
+    </Bitmap>
+    <GUIProfiles>
+        <Profile name="safPanel" extends="baseReference">
+            <anchors value="0.5 0.5 0.5 0.5" />
+            <pivot value="0.5 0.5" />
+            <imageColor value="0.045 0.065 0.075 1" />
+            <imageSliceId value="noSlice" />
+        </Profile>
+        <Profile name="safLine" extends="baseReference">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <imageColor value="0.3 0.5 0.35 1" />
+            <imageSliceId value="noSlice" />
+        </Profile>
+        <Profile name="safText" extends="fs25_textDefault">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <textSize value="20px" />
+            <textColor value="0.93 0.95 0.93 1" />
+            <textAlignment value="left" />
+            <textVerticalAlignment value="middle" />
+            <textOffset value="0px 0px" />
+            <textUpperCase value="false" />
+            <textAutoWidth value="false" />
+            <textLayoutMode value="scrolling" />
+            <textScrollOnFocusOnly value="false" />
+            <textMaxNumLines value="1" />
+        </Profile>
+        <Profile name="safTitle" extends="safText">
+            <textSize value="32px" />
+            <textBold value="true" />
+        </Profile>
+        <Profile name="safHeading" extends="safText">
+            <textSize value="22px" />
+            <textBold value="true" />
+        </Profile>
+        <Profile name="safSmallText" extends="safText">
+            <textSize value="18px" />
+            <textColor value="0.75 0.83 0.79 1" />
+        </Profile>
+        <Profile name="safCenteredText" extends="safText">
+            <textAlignment value="center" />
+        </Profile>
+        <Profile name="safButton" extends="safText">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <textSize value="20px" />
+            <textBold value="true" />
+            <textAlignment value="center" />
+            <textVerticalAlignment value="middle" />
+            <textUpperCase value="false" />
+            <textOffset value="0px 0px" />
+            <textColor value="0.96 0.98 0.96 1" />
+            <textFocusedColor value="1 1 1 1" />
+            <textHighlightedColor value="1 1 1 1" />
+            <textDisabledColor value="0.4 0.45 0.43 1" />
+            <imageSliceId value="noSlice" />
+            <imageColor value="0.14 0.24 0.19 1" />
+            <imageFocusedColor value="0.24 0.48 0.28 1" />
+            <imageHighlightedColor value="0.24 0.48 0.28 1" />
+            <imagePressedColor value="0.18 0.35 0.22 1" />
+            <imageDisabledColor value="0.08 0.12 0.1 1" />
+            <iconSliceId value="noSlice" />
+            <iconSize value="0px 0px" />
+            <handleFocus value="true" />
+            <focusOnHighlight value="true" />
+        </Profile>
+        <Profile name="safCard" extends="safButton">
+            <imageColor value="0.09 0.14 0.15 1" />
+            <drawChildrenLast value="true" />
+        </Profile>
+        <Profile name="safCardName" extends="safText">
+            <textSize value="20px" />
+            <textBold value="true" />
+        </Profile>
+        <Profile name="safCardInfo" extends="safSmallText">
+            <textAlignment value="center" />
+            <textSize value="18px" />
+        </Profile>
+        <Profile name="safSelector" extends="baseReference">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <wrap value="true" />
+            <autoAddDefaultElements value="true" />
+            <defaultProfileButtonLeft value="safArrowLeft" />
+            <defaultProfileButtonRight value="safArrowRight" />
+            <defaultProfileText value="safOptionText" />
+            <handleFocus value="true" />
+            <focusOnHighlight value="true" />
+        </Profile>
+        <Profile name="safArrowLeft" extends="safButton">
+            <anchors value="0 0 0.5 0.5" />
+            <pivot value="0 0.5" />
+            <size value="42px 42px" />
+            <text value="&lt;" />
+            <clickSound value="NONE" />
+        </Profile>
+        <Profile name="safArrowRight" extends="safArrowLeft">
+            <anchors value="1 1 0.5 0.5" />
+            <pivot value="1 0.5" />
+            <text value="&gt;" />
+        </Profile>
+        <Profile name="safOptionText" extends="safCenteredText">
+            <anchors value="0 1 0.5 0.5" />
+            <pivot value="0.5 0.5" />
+            <size value="100% 100%" />
+            <absoluteSizeOffset value="100px 0px" />
+        </Profile>
+    </GUIProfiles>
+</GUI>

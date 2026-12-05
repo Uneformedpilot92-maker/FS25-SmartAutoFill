@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<l10n>
+    <texts>
+        <text name="input_SAF_OPEN_MENU" text="Apri menu Smart AutoFill" />
+        <text name="saf_ui_title" text="Smart AutoFill" />
+        <text name="saf_ui_status" text="Stato" />
+        <text name="saf_ui_enabled" text="Attivo" />
+        <text name="saf_ui_disabled" text="Disattivo" />
+        <text name="saf_ui_product" text="Predefinito" />
+        <text name="saf_ui_none" text="Nessuno" />
+        <text name="saf_ui_choose" text="Prodotto predefinito" />
+        <text name="saf_ui_start" text="Attiva / riavvia tutti" />
+        <text name="saf_ui_stop" text="Disattiva tutti" />
+        <text name="saf_ui_productTitle" text="Scegli un prodotto sfuso o liquido" />
+        <text name="saf_ui_productHint" text="La scelta cambia solo il prodotto predefinito. Le assegnazioni specifiche degli altri mezzi restano invariate." />
+        <text name="saf_ui_mainHint" text="Le assegnazioni per mezzo prevalgono sul predefinito. Attiva / riavvia tutti agisce su tutti i mezzi configurati." />
+        <text name="saf_ui_selected" text="selezionato" />
+        <text name="saf_ui_noProducts" text="Nessun prodotto sfuso o liquido disponibile." />
+        <text name="saf_ui_close" text="Chiudi" />
+        <text name="saf_ui_error" text="Caricamento automatico non disponibile. Ricarica la partita e consulta il registro." />
+        <text name="saf_ui_consoleHint" text="Chiudi la console per aprire il menu Smart AutoFill." />
+        <text name="saf_ui_notAvailable" text="Il menu Smart AutoFill non è disponibile in questo momento." />
+        <text name="saf_ui_registered" text="Scorciatoia del menu Smart AutoFill pronta." />
+        <text name="saf_ui_pause" text="Ripartenza dopo scarico: 60 secondi" />
+        <text name="saf_ui_pausedUnits" text="Unità in pausa" />
+        <text name="saf_ui_seconds" text="s" />
+        <text name="saf_ui_targets" text="Prodotto per mezzo / compartimento" />
+        <text name="saf_ui_assignments" text="Scelte specifiche" />
+        <text name="saf_ui_onlyAssignments" text="Usa solo assegnazioni per mezzo" />
+        <text name="saf_ui_targetTitle" text="Scegli mezzo / compartimento" />
+        <text name="saf_ui_targetHint" text="La scelta specifica prevale sul prodotto predefinito. Le assegnazioni durano per questa partita." />
+        <text name="saf_ui_targetProductHint" text="La conferma assegna il prodotto soltanto a questo compartimento e attiva l’autofill." />
+        <text name="saf_ui_targetChoose" text="Scegli prodotto per questa unità" />
+        <text name="saf_ui_useDefault" text="Usa prodotto predefinito" />
+        <text name="saf_ui_otherTargets" text="Altri mezzi" />
+        <text name="saf_ui_mainMenu" text="Menu principale" />
+        <text name="saf_ui_unit" text="Compartimento" />
+        <text name="saf_ui_noTargets" text="Nessun compartimento compatibile della tua fattoria disponibile. Usa un mezzo con nodo di riempimento standard o già rilevato in un trigger." />
+        <text name="saf_ui_targetGone" text="Il mezzo o compartimento non è più disponibile per la tua fattoria." />
+        <text name="saf_ui_specific" text="Scelta specifica" />
+        <text name="saf_ui_fromDefault" text="Scelta predefinita" />
+        <text name="saf_ui_assignmentFailed" text="Impossibile assegnare il prodotto. Verifica che il mezzo sia disponibile, di tua proprietà e compatibile." />
+    </texts>
+</l10n>
