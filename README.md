@@ -1,6 +1,6 @@
 # Smart AutoFill
 
-Mod for Farming Simulator 25 · PC · Single-player · v0.7.1.0
+Mod for Farming Simulator 25 · PC · Single-player · v1.0.0.0
 
 Smart AutoFill carica automaticamente materiali sfusi e liquidi su rimorchi, container IT-Runner e cisterne compatibili, anche sganciati. Puoi scegliere un prodotto per ogni compartimento e salvare le impostazioni per partita.
 
