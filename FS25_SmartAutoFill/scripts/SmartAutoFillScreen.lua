@@ -1,24 +1,31 @@
--- Schermata Smart AutoFill: schede testuali, senza miniature del negozio.
-SmartAutoFillScreenManager = {active = false, controller = nil, modDirectory = g_currentModDirectory}
+-- Schermata Smart AutoFill con elenco dei mezzi, dettagli e controlli nativi FS25.
+SmartAutoFillScreenManager = {active = false, controller = nil, menu = nil, modDirectory = g_currentModDirectory}
 SmartAutoFillScreen = {}
-local SmartAutoFillScreen_mt = Class(SmartAutoFillScreen, ScreenElement)
-local NAME = "SmartAutoFillFleetScreen"
+local SmartAutoFillScreen_mt = Class(SmartAutoFillScreen, TabbedMenuFrameElement)
+local NAME = "SmartAutoFillPausePage"
+local TITLE = "Smart AutoFill"
+local GUI_FILE = "gui/SmartAutoFillPausePage.xml"
+local ICON_FILE = "gui/tabIcon.dds"
+local ICON_ATLAS = "smartAutoFillGui"
+local ICON_SLICE = ICON_ATLAS .. ".saf_autofillPauseTab"
+local ROWS_PER_PAGE = 6
 local LABELS = {
     it = {
-        title = "SMART AUTOFILL | I TUOI MEZZI", fleet = "Rimorchi, container e cisterne acquistati",
-        setup = "Configura il mezzo selezionato", empty = "Nessun mezzo compatibile disponibile.",
-        selected = "SELEZIONATO", select = "Seleziona", previous = "< Precedenti", next = "Successivi >",
-        page = "Pagina %d / %d | %d mezzi", unit = "Compartimento", product = "Prodotto per questo compartimento",
-        defaultChoice = "Usa il prodotto predefinito", noDefault = "Nessuno: solo scelte per mezzo",
-        defaultTitle = "Prodotto predefinito per i compartimenti senza una scelta specifica",
+        fleet = "I tuoi mezzi",
+        vehicleColumn = "Mezzo", productColumn = "Prodotti", capacityColumn = "Capacità",
+        setup = "Impostazioni del mezzo", empty = "Nessun mezzo compatibile disponibile.",
+        previous = "< Precedenti", next = "Successivi >",
+        page = "Pagina %d / %d | %d mezzi", unit = "Compartimento", product = "Prodotto",
+        defaultChoice = "Usa il prodotto predefinito", noDefault = "Nessun predefinito",
+        defaultTitle = "Prodotto predefinito",
         apply = "Applica al compartimento", applyDefault = "Applica predefinito",
         start = "Attiva / riavvia tutti", stop = "Disattiva tutti", save = "Applica e salva scelte",
-        refresh = "Aggiorna elenco", close = "Chiudi", none = "Nessuno",
+        refresh = "Aggiorna elenco", none = "Nessuno",
         off = "FERMO", on = "ATTIVO", saved = "Salvato", unsaved = "Scelte da salvare",
         protected = "File impostazioni protetto", state = "%s | %d scelte specifiche | %s | Pausa scarico: 60 s",
         pending = "Scelta da applicare. Applica e salva conferma anche le selezioni in corso.",
-        hint = "Scegli con le frecce e premi Applica. Applicare un prodotto attiva l'autofill.",
-        defaultHint = "La scelta del compartimento prevale sul predefinito. Alla riapertura della partita premi Attiva.",
+        hint = "Applica la scelta per attivare l'autofill.",
+        defaultHint = "Si usa per i compartimenti senza una scelta specifica.",
         specificCount = "Scelte specifiche: %d / %d", capacity = "%d L | Compartimenti: %d",
         applied = "Scelta applicata al compartimento. Salva per conservarla alla prossima partita.",
         defaultApplied = "Prodotto predefinito applicato. Salva per conservarlo.",
@@ -31,20 +38,21 @@ local LABELS = {
         discarded = "Elenco aggiornato. Le selezioni non applicate sono state scartate."
     },
     en = {
-        title = "SMART AUTOFILL | YOUR FLEET", fleet = "Owned trailers, containers and tanks",
-        setup = "Configure selected vehicle", empty = "No compatible vehicles available.",
-        selected = "SELECTED", select = "Select", previous = "< Previous", next = "Next >",
-        page = "Page %d / %d | %d vehicles", unit = "Compartment", product = "Product for this compartment",
-        defaultChoice = "Use default product", noDefault = "None: vehicle assignments only",
-        defaultTitle = "Default product for compartments without a specific assignment",
+        fleet = "Your fleet",
+        vehicleColumn = "Vehicle", productColumn = "Products", capacityColumn = "Capacity",
+        setup = "Vehicle settings", empty = "No compatible vehicles available.",
+        previous = "< Previous", next = "Next >",
+        page = "Page %d / %d | %d vehicles", unit = "Compartment", product = "Product",
+        defaultChoice = "Use default product", noDefault = "No default product",
+        defaultTitle = "Default product",
         apply = "Apply to compartment", applyDefault = "Apply default",
         start = "Enable / restart all", stop = "Disable all", save = "Apply and save choices",
-        refresh = "Refresh fleet", close = "Close", none = "None",
+        refresh = "Refresh fleet", none = "None",
         off = "STOPPED", on = "ENABLED", saved = "Saved", unsaved = "Unsaved choices",
         protected = "Settings file protected", state = "%s | %d assignments | %s | Unload pause: 60 s",
         pending = "Pending choice. Apply and save also confirms the current selections.",
-        hint = "Choose with the arrows, then Apply. Applying a product enables autofill.",
-        defaultHint = "Compartment choices override the default. Press Enable after loading a savegame.",
+        hint = "Apply your choice to enable autofill.",
+        defaultHint = "Used for compartments without an individual choice.",
         specificCount = "Specific choices: %d / %d", capacity = "%d L | Compartments: %d",
         applied = "Compartment choice applied. Save to keep it for the next session.",
         defaultApplied = "Default applied. Save to keep it.",
@@ -70,8 +78,7 @@ local function productTitle(index, name, fallback)
     return fallback
 end
 function SmartAutoFillScreen.new()
-    local self = ScreenElement.new(nil, SmartAutoFillScreen_mt)
-    self.isBackAllowed, self.isCloseAllowed = true, true
+    local self = TabbedMenuFrameElement.new(nil, SmartAutoFillScreen_mt)
     self.vehicles, self.products, self.defaultProducts = {}, {}, {}
     self.page, self.selectedIndex, self.unitPosition = 1, nil, 1
     return self
@@ -80,10 +87,16 @@ function SmartAutoFillScreen:onCreate()
     -- Texture bianca originale, colorata dai profili: i pulsanti e il pannello
     -- non dipendono dalle immagini di un'altra mod o da un atlante privato.
     local filename = SmartAutoFillScreenManager.modDirectory .. "gui/white.dds"
-    for _, field in ipairs({"panelBackground", "line1", "line2", "card1", "card2", "card3", "card4",
+    for _, field in ipairs({"line1", "line2", "settingsLine", "listHeaderLine",
         "previousButton", "nextButton", "applyButton", "applyDefaultButton", "startButton", "stopButton",
-        "saveButton", "refreshButton", "closeButton"}) do
+        "saveButton", "refreshButton"}) do
         if self[field] ~= nil then self[field]:setImageFilename(filename) end
+    end
+    self.headerIcon:setImageFilename(SmartAutoFillScreenManager.modDirectory .. ICON_FILE)
+    for slot = 1, ROWS_PER_PAGE do
+        self["row" .. slot]:setImageFilename(filename)
+        self["rowSelection" .. slot]:setImageFilename(filename)
+        self["rowDivider" .. slot]:setImageFilename(filename)
     end
     for _, selector in ipairs({self.unitSelector, self.productSelector, self.defaultSelector}) do
         if selector.leftButtonElement ~= nil then
@@ -94,17 +107,22 @@ function SmartAutoFillScreen:onCreate()
         end
     end
 end
-function SmartAutoFillScreen:onOpen()
-    SmartAutoFillScreen:superClass().onOpen(self)
+function SmartAutoFillScreen:onFrameOpen()
+    SmartAutoFillScreen:superClass().onFrameOpen(self)
+    self.isOpen = true
     SmartAutoFillSettings:ensureLoaded(true)
     self:localize()
     self:refreshFleet()
     self:setMessage(self:text("idle"))
-    if FocusManager ~= nil and type(FocusManager.setFocus) == "function" then FocusManager:setFocus(self.closeButton) end
+    if FocusManager ~= nil and type(FocusManager.setFocus) == "function" then
+        local slot = self.selectedIndex and (self.selectedIndex - 1) % ROWS_PER_PAGE + 1
+        FocusManager:setFocus(slot and self["row" .. slot] or self.refreshButton)
+    end
     if SmartAutoFillSettings.blocked then self:setMessage(SmartAutoFillSettings.lastMessage) end
 end
-function SmartAutoFillScreen:onClose()
-    SmartAutoFillScreen:superClass().onClose(self)
+function SmartAutoFillScreen:onFrameClose()
+    SmartAutoFillScreen:superClass().onFrameClose(self)
+    self.isOpen = false
     -- Nessun riferimento alla vecchia partita rimane nella GUI riutilizzabile.
     self:clearFleet()
 end
@@ -113,14 +131,11 @@ function SmartAutoFillScreen:clearFleet()
     self.selectedIndex, self.unitPosition, self.page = nil, 1, 1
     self.targetDirty, self.defaultDirty = false, false
 end
-function SmartAutoFillScreen:onClickBack()
-    g_gui:showGui("")
-    return false
-end
 function SmartAutoFillScreen:localize()
-    for field, key in pairs({titleText="title",fleetTitle="fleet",setupTitle="setup",unitLabel="unit",
+    for field, key in pairs({fleetTitle="fleet",setupTitle="setup",unitLabel="unit",
         productLabel="product",defaultLabel="defaultTitle",applyButton="apply",applyDefaultButton="applyDefault",
-        startButton="start",stopButton="stop",saveButton="save",refreshButton="refresh",closeButton="close",
+        listVehicleColumn="vehicleColumn",listProductColumn="productColumn",listCapacityColumn="capacityColumn",
+        startButton="start",stopButton="stop",saveButton="save",refreshButton="refresh",
         previousButton="previous",nextButton="next",targetHint="hint",defaultHint="defaultHint"}) do
         setText(self[field], self:text(key))
     end
@@ -141,15 +156,14 @@ function SmartAutoFillScreen:refreshStatus()
 end
 
 -- buildTargets conosce le fill unit; questa schermata le raggruppa per OGGETTO.
--- Un container a terra e' quindi una scheda autonoma, senza cercare la motrice.
+-- Ogni container a terra ha una riga propria.
 function SmartAutoFillScreen:buildVehicles()
     local vehicles, byObject = {}, {}
     for _, target in ipairs(SmartAutoFillMenu:buildTargets()) do
         local vehicle = byObject[target.object]
         if vehicle == nil then
-            local id = SmartAutoFillSettings:identity(target.object)
             vehicle = {object = target.object, name = target.name, distance = target.distance,
-                units = {}, id = id, capacity = 0}
+                units = {}, capacity = 0}
             byObject[target.object] = vehicle
             vehicles[#vehicles + 1] = vehicle
         end
@@ -168,17 +182,17 @@ function SmartAutoFillScreen:refreshFleet()
         if previous ~= nil and previous.object == vehicle.object then self.selectedIndex = i end
     end
     if self.selectedIndex == nil and #self.vehicles > 0 then self.selectedIndex = 1 end
-    self.page = self.selectedIndex ~= nil and math.floor((self.selectedIndex - 1) / 4) + 1 or 1
+    self.page = self.selectedIndex ~= nil and math.floor((self.selectedIndex - 1) / ROWS_PER_PAGE) + 1 or 1
     self.unitPosition, self.targetDirty, self.defaultDirty = 1, false, false
     self:buildDefaultSelector()
-    self:renderCards()
+    self:renderRows()
     self:renderSelected()
 end
 function SmartAutoFillScreen:onRefresh()
     self:refreshFleet()
     self:setMessage(self:text("discarded"))
 end
--- Le schede mostrano capacita e prodotto effettivo di ogni compartimento.
+-- Ogni riga riassume il prodotto effettivo dei compartimenti.
 function SmartAutoFillScreen:vehicleSummary(vehicle)
     local labels, specific = {}, 0
     for _, target in ipairs(vehicle.units) do
@@ -188,22 +202,22 @@ function SmartAutoFillScreen:vehicleSummary(vehicle)
     end
     return table.concat(labels, " | "), specific
 end
-function SmartAutoFillScreen:renderCards()
-    local pages = math.max(1, math.ceil(#self.vehicles / 4))
+function SmartAutoFillScreen:renderRows()
+    local pages = math.max(1, math.ceil(#self.vehicles / ROWS_PER_PAGE))
     self.page = math.max(1, math.min(pages, self.page))
-    for slot = 1, 4 do
-        local index = (self.page - 1) * 4 + slot
+    for slot = 1, ROWS_PER_PAGE do
+        local index = (self.page - 1) * ROWS_PER_PAGE + slot
         local vehicle = self.vehicles[index]
-        local card = self["card" .. slot]
-        if card ~= nil then card:setVisible(vehicle ~= nil) end
+        local row = self["row" .. slot]
+        row:setVisible(vehicle ~= nil)
+        self["rowSelection" .. slot]:setVisible(vehicle ~= nil and index == self.selectedIndex)
         if vehicle ~= nil then
-            setText(self["cardName" .. slot], vehicle.name)
-            setText(self["cardInfo" .. slot], (index == self.selectedIndex and self:text("selected") or self:text("select"))
-                .. (vehicle.distance ~= nil and (" | " .. tostring(vehicle.distance) .. " m") or "")
-                .. " | #" .. tostring(index))
+            setText(self["rowName" .. slot], vehicle.name)
+            local location = vehicle.distance ~= nil and (tostring(vehicle.distance) .. " m") or ""
+            setText(self["rowInfo" .. slot], location)
             local summary = self:vehicleSummary(vehicle)
-            setText(self["cardCapacity" .. slot], string.format(self:text("capacity"), math.floor(vehicle.capacity), #vehicle.units))
-            setText(self["cardProducts" .. slot], summary)
+            setText(self["rowCapacity" .. slot], tostring(math.floor(vehicle.capacity)) .. " L")
+            setText(self["rowProducts" .. slot], summary)
         end
     end
     local selected = self.vehicles[self.selectedIndex or 0]
@@ -217,21 +231,21 @@ function SmartAutoFillScreen:renderCards()
     disable(self.nextButton, self.page >= pages)
 end
 function SmartAutoFillScreen:onPrevious()
-    self.page = self.page - 1; self:renderCards()
+    self.page = self.page - 1; self:renderRows()
 end
 function SmartAutoFillScreen:onNext()
-    self.page = self.page + 1; self:renderCards()
+    self.page = self.page + 1; self:renderRows()
 end
 function SmartAutoFillScreen:selectSlot(slot)
-    local index = (self.page - 1) * 4 + slot
-    if self.vehicles[index] == nil then return end
+    local index = (self.page - 1) * ROWS_PER_PAGE + slot
+    if self.vehicles[index] == nil or index == self.selectedIndex then return end
     self.selectedIndex, self.unitPosition, self.targetDirty = index, 1, false
-    self:renderCards(); self:renderSelected()
+    self:renderRows(); self:renderSelected()
     self:setMessage(self:text("hint"))
 end
-for i = 1, 4 do
+for i = 1, ROWS_PER_PAGE do
     local slot = i
-    SmartAutoFillScreen["onCard" .. i] = function(self) self:selectSlot(slot) end
+    SmartAutoFillScreen["onRow" .. i] = function(self) self:selectSlot(slot) end
 end
 function SmartAutoFillScreen:getTarget()
     local vehicle = self.vehicles[self.selectedIndex or 0]
@@ -244,7 +258,6 @@ function SmartAutoFillScreen:renderSelected()
     local target = self:getTarget()
     setText(self.vehicleName, vehicle and vehicle.name or self:text("empty"))
     setText(self.vehicleInfo, vehicle and string.format(self:text("capacity"), math.floor(vehicle.capacity), #vehicle.units) or "")
-    setText(self.vehicleId, vehicle and ("ID: " .. (vehicle.id or "-")) or "")
     local _, specific = self:vehicleSummary(vehicle or {units = {}})
     setText(self.vehicleChoices, vehicle and string.format(self:text("specificCount"), specific, #vehicle.units) or "")
     local texts = {}
@@ -304,7 +317,7 @@ function SmartAutoFillScreen:onApplyTarget()
         if product ~= nil then applied = SmartAutoFill:setAssignment(target.object, target.unitIndex, product.name) end
     end
     if not applied then self:setMessage(self:text("failed")); return false end
-    self:buildTargetSelector(); self:renderCards(); self:setMessage(self:text("applied")); return true
+    self:buildTargetSelector(); self:renderRows(); self:setMessage(self:text("applied")); return true
 end
 function SmartAutoFillScreen:onApplyDefault()
     local state = self.defaultSelector:getState()
@@ -326,7 +339,7 @@ function SmartAutoFillScreen:onApplyDefault()
         local index, name = SmartAutoFill:getSelection(target.object, target.unitIndex)
         setText(self.currentText, self:text("current") .. productTitle(index, name, self:text("none")))
     end
-    self:renderCards(); self:setMessage(self:text("defaultApplied")); return true
+    self:renderRows(); self:setMessage(self:text("defaultApplied")); return true
 end
 function SmartAutoFillScreen:applyPending()
     if self.defaultDirty and not self:onApplyDefault() then return false end
@@ -355,22 +368,81 @@ function SmartAutoFillScreen:update(dt)
         if self.statusTimer >= 500 then self.statusTimer = 0; self:refreshStatus() end
     end
 end
-function SmartAutoFillScreenManager:open()
-    if not self.active or not SmartAutoFillMenu:isReadyToOpen() then return false end
-    if self.controller == nil then
-        local controller = SmartAutoFillScreen.new()
-        local gui = g_gui:loadGui(self.modDirectory .. "gui/SmartAutoFillScreen.xml", NAME, controller)
-        if gui == nil then return false end
-        self.controller = controller
+-- Il gioco può ricreare InGameMenu al cambio partita. Registriamo una
+-- pagina per istanza e lasciamo al menu il controllo di ESC e del focus.
+function SmartAutoFillScreenManager:registerPage(menu)
+    -- Il prefisso e' fisso: g_currentModName non e' garantito durante update.
+    -- Risolviamo l'icona prima di cambiare il menu del gioco.
+    if g_overlayManager:getSliceInfoById(ICON_SLICE) == nil then
+        g_overlayManager:addTextureConfigFile(self.modDirectory .. "gui/tabIcon.xml", ICON_ATLAS)
     end
-    g_gui:showGui(NAME)
-    return self.controller.isOpen == true
+    local icon = g_overlayManager:getSliceInfoById(ICON_SLICE)
+    if icon == nil then
+        error("icona scheda Smart AutoFill non disponibile")
+    end
+
+    local controller = SmartAutoFillScreen.new()
+    local root = g_gui:loadGui(self.modDirectory .. GUI_FILE, NAME, controller, true)
+    if root == nil then return false end
+
+    local function isEnabled()
+        return self.active and self.menu == menu and SmartAutoFillMenu:isSinglePlayer()
+    end
+    local paging = menu.pagingElement
+    local ok, reason = pcall(function()
+        menu:registerPage(controller, nil, isEnabled)
+        menu:addPageTab(controller, icon.filename, icon.uvs, ICON_SLICE)
+        -- Il controller riceve onFrameOpen/onFrameClose quando si cambia scheda.
+        paging:addElement(controller)
+        local page = paging:getPageById(paging:getPageIdByElement(controller))
+        page.title = TITLE
+        paging:updateAbsolutePosition()
+        self.menu, self.controller = menu, controller
+        menu:updatePages()
+    end)
+    if not ok then
+        -- Annulla anche una registrazione parziale prima del prossimo ESC.
+        self.menu, self.controller = nil, nil
+        menu:unregisterPage(SmartAutoFillScreen)
+        if controller.parent == paging then
+            paging:removeElement(controller)
+        end
+        menu:updatePages()
+        error(reason, 0)
+    end
+    print(string.format("[SmartAutoFill Menu] Scheda %s v%s registrata.", TITLE, SmartAutoFill.VERSION))
+    return true
 end
-function SmartAutoFillScreenManager:loadMap() self.active = true end
+function SmartAutoFillScreenManager:ensurePage()
+    if not self.active or not SmartAutoFillMenu:isSinglePlayer() then return false end
+    local menu = g_inGameMenu
+    if menu == nil or g_gui == nil or menu.pagingElement == nil then return false end
+    if self.menu == menu then return self.controller ~= nil end
+    if self.failedMenu == menu then return false end
+    local ok, registered = pcall(self.registerPage, self, menu)
+    if ok and registered then return true end
+    self.menu, self.controller, self.failedMenu = nil, nil, menu
+    SmartAutoFillMenu:reportError(ok and "scheda Smart AutoFill non caricata" or registered)
+    return false
+end
+function SmartAutoFillScreenManager:open()
+    if not SmartAutoFillMenu:isReadyToOpen() or not self:ensurePage() then return false end
+    g_gui:showGui("InGameMenu")
+    self.menu:goToPage(self.controller)
+    -- Il menu ESC e' gia' attivo anche se l'animazione di apertura e' in corso.
+    return true
+end
+function SmartAutoFillScreenManager:loadMap()
+    self.active = true
+end
+function SmartAutoFillScreenManager:update()
+    -- Al primo aggiornamento le GUI del gioco sono disponibili.
+    self:ensurePage()
+end
 function SmartAutoFillScreenManager:deleteMap()
     self.active = false
     if self.controller ~= nil then
-        if self.controller.isOpen then self.controller:onClickBack() end
+        self.controller.isOpen = false
         self.controller:clearFleet()
     end
 end

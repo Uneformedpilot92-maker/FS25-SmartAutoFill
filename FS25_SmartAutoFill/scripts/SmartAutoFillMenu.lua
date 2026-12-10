@@ -63,8 +63,12 @@ function SmartAutoFillMenu:reportError(reason)
     end
 end
 
+function SmartAutoFillMenu:isSinglePlayer()
+    return g_currentMission ~= nil and not isMultiplayer()
+end
+
 function SmartAutoFillMenu:isReadyToOpen()
-    if not self.active or SmartAutoFill == nil or g_currentMission == nil or isMultiplayer() then return false end
+    if not self.active or SmartAutoFill == nil or not self:isSinglePlayer() then return false end
     if g_gui == nil then return false end
     if type(g_gui.getIsGuiVisible) == "function" and g_gui:getIsGuiVisible() then return false end
     if type(g_gui.getIsDialogVisible) == "function" and g_gui:getIsDialogVisible() then return false end

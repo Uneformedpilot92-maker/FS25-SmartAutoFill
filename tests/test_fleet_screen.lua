@@ -10,14 +10,14 @@ local function check(name,fn)
     else print("FAIL FLEET "..total.." - "..name..": "..tostring(reason)) end
 end
 function Class(class,super)
-    setmetatable(class,{__index=super});class.superClass=function() return super end
+    setmetatable(class,{__index=super});class.superClass=function() return super end;class.class=function() return class end
     return {__index=class}
 end
-ScreenElement={}
-function ScreenElement.new(_,mt) return setmetatable({isOpen=false},mt) end
-function ScreenElement:onOpen() self.isOpen=true end
-function ScreenElement:onClose() self.isOpen=false end
-function ScreenElement:update(dt) self.nativeUpdates=(self.nativeUpdates or 0)+1 end
+TabbedMenuFrameElement={}
+function TabbedMenuFrameElement.new(_,mt) return setmetatable({},mt) end
+function TabbedMenuFrameElement:onFrameOpen() end
+function TabbedMenuFrameElement:onFrameClose() end
+function TabbedMenuFrameElement:update(dt) self.nativeUpdates=(self.nativeUpdates or 0)+1 end
 local function element()
     local e={state=1,visible=true,texts={}}
     function e:setText(v) self.text=v end
@@ -30,7 +30,7 @@ local function element()
     return e
 end
 local ids=dofile("tests/fixtures/fleet_controls.lua")
-local loadCount,showCount,visible,dialogCount,saveCount,loaded=0,0,false,0,0,nil
+local loadCount,visible,dialogCount,saveCount,loaded=0,false,0,0,nil
 local images={['base/photo.dds']=true,['mod/photo.dds']=true}
 fileExists=function(path) return images[path]==true end
 g_currentModName,g_currentModDirectory="FS25_SmartAutoFill","FS25_SmartAutoFill/"
@@ -38,20 +38,82 @@ g_languageShort="it"
 g_gui={}
 function g_gui:getIsGuiVisible() return visible end
 function g_gui:getIsDialogVisible() return false end
-function g_gui:loadGui(filename,name,controller)
-    loadCount=loadCount+1;truth(has(filename,"gui/SmartAutoFillScreen.xml"))
+function g_gui:loadGui(filename,name,controller,isFrame)
+    loadCount=loadCount+1
+    eq(filename,"FS25_SmartAutoFill/gui/SmartAutoFillPausePage.xml")
+    eq(name,"SmartAutoFillPausePage");truth(isFrame)
     for _,id in ipairs(ids) do
         controller[id]=element()
         if id:find("Selector",1,true) then
             controller[id].leftButtonElement=element();controller[id].rightButtonElement=element()
         end
     end
+    controller.titleText.text="Smart AutoFill"
     controller:onCreate();loaded=controller;return {}
 end
+local function newPauseMenu()
+    local menu={frames={}, tabs={}, pagingElement={entries={}}}
+    function menu:registerPage(frame, position, enabled)
+        eq(self.frames[frame],nil);self.frames[frame]=enabled
+    end
+    function menu:unregisterPage(class)
+        for frame in pairs(self.frames) do
+            if frame:class()==class then
+                self.frames[frame]=nil;self.tabs[frame]=nil
+                return true
+            end
+        end
+        return false
+    end
+    function menu:addPageTab(frame, file, uv, slice)
+        if self.failTab then error("errore simulato di creazione scheda") end
+        truth(self.frames[frame]);eq(file,"FS25_SmartAutoFill/gui/tabIcon.dds")
+        local icon=g_overlayManager:getSliceInfoById(slice);truth(icon);eq(uv,icon.uvs)
+        self.tabs[frame]=true
+    end
+    function menu.pagingElement:addElement(frame)
+        self.entries[frame]={id=frame,title=""};frame.parent=self
+    end
+    function menu.pagingElement:removeElement(frame)
+        self.entries[frame]=nil;frame.parent=nil
+    end
+    function menu.pagingElement:getPageById(id) return self.entries[id] end
+    function menu.pagingElement:getPageIdByElement(frame) truth(self.entries[frame]);return frame end
+    function menu.pagingElement:updateAbsolutePosition()
+        if self.failLayout then error("errore simulato di posizionamento") end
+    end
+    function menu:updatePages()
+        for frame,enabled in pairs(self.frames) do
+            local page=self.pagingElement.entries[frame]
+            truth(self.tabs[frame]);eq(page.title,"Smart AutoFill");page.enabled=enabled()
+        end
+    end
+    function menu:goToPage(frame)
+        truth(visible);truth(self.pagingElement.entries[frame].enabled)
+        if self.currentPage then self.currentPage:onFrameClose() end
+        self.currentPage=frame
+        frame:onFrameOpen()
+    end
+    return menu
+end
+g_inGameMenu=newPauseMenu()
+g_overlayManager={}
+function g_overlayManager:getSliceInfoById(id)
+    return self.safIcon and self.safIcon.id==id and self.safIcon or nil
+end
+function g_overlayManager:addTextureConfigFile(filename,prefix)
+    eq(filename,"FS25_SmartAutoFill/gui/tabIcon.xml")
+    self.safIcon={id=prefix .. ".saf_autofillPauseTab",filename="FS25_SmartAutoFill/gui/tabIcon.dds",
+        uvs={0,0,0,1,1,0,1,1}}
+end
 function g_gui:showGui(name)
-    showCount=showCount+1
-    if name=="" then if loaded then loaded:onClose() end;visible=false
-    else visible=true;loaded:onOpen() end
+    if name=="" then
+        local current=g_inGameMenu.currentPage
+        if current then current:onFrameClose();g_inGameMenu.currentPage=nil end
+        visible=false
+    else
+        eq(name,"InGameMenu");visible=true;g_inGameMenu:updatePages()
+    end
 end
 OptionDialog={show=function() dialogCount=dialogCount+1 end}
 PlayerInputComponent={registerGlobalPlayerActionEvents=function() end}
@@ -83,6 +145,7 @@ dofile("FS25_SmartAutoFill/scripts/SmartAutoFillFleet.lua")
 dofile("FS25_SmartAutoFill/scripts/SmartAutoFillMenu.lua")
 dofile("FS25_SmartAutoFill/scripts/SmartAutoFillScreen.lua")
 local manager=SmartAutoFillScreenManager
+FocusManager = {setFocus = function(self, element) self.current = element end}
 local function object(name,id,model,products,numUnits,farm)
     local o=native.object({name=name,farmId=farm});o.uniqueId=id;o.configFileName=model or "base/model.xml"
     o.supportedTypes=products or {[1]=true,[2]=true}
@@ -94,7 +157,7 @@ local function object(name,id,model,products,numUnits,farm)
     return o
 end
 local function reset(vehicles)
-    if loaded and loaded.isOpen then loaded:onClickBack() end
+    if visible then g_gui:showGui("") end
     SmartAutoFill:deleteMap();SmartAutoFillMenu:deleteMap();manager:deleteMap()
     g_currentMission={vehicleSystem={vehicles=vehicles or {}},missionInfo={isMultiplayer=false},
         getFarmId=function() return 1 end,getAllowsGuiDisplay=function() return true end}
@@ -111,26 +174,72 @@ local function choose(screen,name,isDefault)
     end
     error("prodotto non disponibile "..name)
 end
+check("ESC mostra la scheda prima di usare la scorciatoia",function()
+    reset({object("A","a")});local count=loadCount
+    manager:update();truth(loaded~=nil);eq(loadCount,count+1)
+    g_gui:showGui("InGameMenu");g_inGameMenu:goToPage(loaded)
+    truth(loaded.isOpen);eq(loaded.vehicleName.text,"A");eq(dialogCount,0)
+end)
+check("lascio la partita e la scheda si disabilita senza trattenere i mezzi",function()
+    reset({object("A","a")});local s=open()
+    g_gui:showGui("");manager:deleteMap();g_inGameMenu:updatePages()
+    truth(not g_inGameMenu.pagingElement.entries[s].enabled);eq(#s.vehicles,0)
+end)
+check("un nuovo menu di pausa riceve la scheda una volta sola",function()
+    reset({object("B","b")});g_inGameMenu=newPauseMenu();local count=loadCount
+    manager:update();manager:update();eq(loadCount,count+1)
+    eq(open().vehicleName.text,"B")
+end)
+check("registra icona e scheda anche quando durante update manca g_currentModName",function()
+    reset({object("A","a")});g_inGameMenu=newPauseMenu()
+    g_overlayManager.safIcon=nil
+    local modName=g_currentModName;g_currentModName=nil
+    manager:update();g_currentModName=modName
+    truth(g_overlayManager:getSliceInfoById("smartAutoFillGui.saf_autofillPauseTab"))
+    eq(open().vehicleName.text,"A")
+end)
+check("errore nel tab rimuove la registrazione incompleta e lascia aprire ESC",function()
+    reset({});g_inGameMenu=newPauseMenu();g_inGameMenu.failTab=true
+    manager:update()
+    eq(next(g_inGameMenu.frames),nil);eq(next(g_inGameMenu.tabs),nil)
+    g_gui:showGui("InGameMenu");truth(visible)
+end)
+check("un errore dopo l'inserimento rimuove anche la pagina dal menu",function()
+    reset({});g_inGameMenu=newPauseMenu();g_inGameMenu.pagingElement.failLayout=true
+    manager:update()
+    eq(next(g_inGameMenu.frames),nil);eq(next(g_inGameMenu.pagingElement.entries),nil)
+    g_gui:showGui("InGameMenu");truth(visible)
+    g_gui:showGui("");g_inGameMenu=newPauseMenu()
+end)
 check("menu principale apre la schermata unica senza OptionDialog",function()
-    reset({object("A","a")});open();eq(dialogCount,0)
+    reset({object("A","a")});local s=open();eq(dialogCount,0);eq(FocusManager.current,s.row1)
+end)
+check("elenco mezzi: intestazioni localizzate e una sola riga selezionata",function()
+    reset({object("A","a"),object("B","b")});local s=open()
+    eq(s.titleText.text,"Smart AutoFill")
+    eq(s.listVehicleColumn.text,"Mezzo");eq(s.listProductColumn.text,"Prodotti")
+    truth(s.rowSelection1.visible);eq(s.rowSelection2.visible,false)
+    s:onRow2();eq(s.selectedIndex,2)
+    eq(s.rowSelection1.visible,false);truth(s.rowSelection2.visible)
 end)
 check("sfondi autonomi e frecce sono inizializzati al caricamento",function()
     reset({object("A","a")});local s=open()
-    eq(s.panelBackground.filename,"FS25_SmartAutoFill/gui/white.dds")
-    eq(s.card1.filename,"FS25_SmartAutoFill/gui/white.dds")
+    eq(s.headerIcon.filename,"FS25_SmartAutoFill/gui/tabIcon.dds")
+    eq(s.row1.filename,"FS25_SmartAutoFill/gui/white.dds")
+    eq(s.rowDivider1.filename,"FS25_SmartAutoFill/gui/white.dds")
     eq(s.productSelector.leftButtonElement.text,"<");eq(s.productSelector.rightButtonElement.text,">")
 end)
 check("schede senza foto non accedono alle immagini del negozio",function()
     local original=g_storeManager.getItemByXMLFilename
     g_storeManager.getItemByXMLFilename=function() error("foto non devono essere richieste") end
     reset({object("A","a"),object("B","b")});local s=open();eq(#s.vehicles,2)
-    eq(s.cardImage1,nil);eq(s.vehicleImage,nil);truth(has(s.cardCapacity1.text,"L"))
+    eq(s.rowImage1,nil);eq(s.vehicleImage,nil);truth(has(s.rowCapacity1.text,"L"))
     g_storeManager.getItemByXMLFilename=original
 end)
 check("schede riportano i prodotti dei compartimenti e si aggiornano",function()
     local a=object("A","a");reset({a});local s=open()
-    truth(has(s.cardProducts1.text,"Nessuno"));choose(s,"WHEAT");s:onApplyTarget()
-    truth(has(s.cardProducts1.text,"Frumento"));eq(s.vehicleChoices.text,"Scelte specifiche: 1 / 1")
+    truth(has(s.rowProducts1.text,"Nessuno"));choose(s,"WHEAT");s:onApplyTarget()
+    truth(has(s.rowProducts1.text,"Frumento"));eq(s.vehicleChoices.text,"Scelte specifiche: 1 / 1")
 end)
 check("modello assente dal negozio conserva la scheda configurabile",function()
     reset({object("A","a","unknown/model.xml")});local s=open();eq(#s.vehicles,1);eq(s.applyButton.disabled,false)
@@ -141,22 +250,54 @@ check("container a terra e rimorchio sganciato non interrogano motrice",function
 end)
 check("due mezzi identici restano due schede con identita distinte",function()
     local a,b=object("Uguale","a"),object("Uguale","b");reset({a,b});local s=open();eq(#s.vehicles,2)
-    s:onCard1();eq(s.vehicleId.text,"ID: a");s:onCard2();eq(s.vehicleId.text,"ID: b")
+    s:onRow1();eq(s:getTarget().object,a);s:onRow2();eq(s:getTarget().object,b)
 end)
 check("compartimenti dello stesso oggetto sono una sola scheda",function()
     reset({object("A","a",nil,nil,2)});local s=open();eq(#s.vehicles,1);eq(#s.vehicles[1].units,2);eq(#s.unitSelector.texts,2)
 end)
-check("paginazione gestisce piu di quattro mezzi e i limiti",function()
-    local v={};for i=1,6 do v[i]=object("Mezzo "..i,tostring(i)) end;reset(v);local s=open()
-    truth(s.previousButton.disabled);eq(s.nextButton.disabled,false);s:onNext();eq(s.page,2)
-    eq(s.card1.visible,true);eq(s.card3.visible,false);truth(s.nextButton.disabled)
-    s:onCard2();eq(s.selectedIndex,6);s:onNext();eq(s.page,2);s:onPrevious();eq(s.page,1)
+check("paginazione mostra sei righe, mantiene il mezzo e nasconde quelle vuote",function()
+    local vehicles = {}
+    for i = 1, 8 do vehicles[i] = object("Mezzo " .. i, tostring(i)) end
+    reset(vehicles)
+    local s = open()
+    truth(s.previousButton.disabled)
+    eq(s.nextButton.disabled, false)
+    truth(s.row6.visible)
+    truth(s.rowSelection1.visible)
+    s:onRow6()
+    eq(s.selectedIndex, 6)
+    truth(s.rowSelection6.visible)
+    eq(s.rowSelection1.visible, false)
+    s:onNext()
+    eq(s.page, 2)
+    eq(s.selectedIndex, 6)
+    truth(s.row2.visible)
+    eq(s.row3.visible, false)
+    eq(s.rowSelection6.visible, false)
+    truth(s.nextButton.disabled)
+    s:onRow2()
+    eq(s.selectedIndex, 8)
+    truth(s.rowSelection2.visible)
+    s:onNext()
+    eq(s.page, 2)
+    s:onPrevious()
+    eq(s.page, 1)
+    eq(s.rowSelection2.visible, false)
+end)
+check("riselezionare la stessa riga conserva la scelta in corso",function()
+    reset({object("A", "a")})
+    local s = open()
+    choose(s,"WHEAT")
+    local product = s.productSelector:getState()
+    s:onRow1()
+    eq(s.targetDirty,true)
+    eq(s.productSelector:getState(),product)
 end)
 check("mezzi di altre fattorie non sono configurabili",function()
     reset({object("A","a",nil,nil,nil,2)});local s=open();eq(#s.vehicles,0)
 end)
 check("elenco vuoto non avvia ne applica un prodotto a un mezzo",function()
-    reset();local s=open();truth(s.applyButton.disabled);truth(s.unitSelector.disabled);truth(not s:onApplyTarget())
+    reset();local s=open();truth(s.applyButton.disabled);truth(s.unitSelector.disabled);truth(not s:onApplyTarget());eq(FocusManager.current,s.refreshButton)
     s:onStart();eq(SmartAutoFill.enabled,false)
 end)
 check("cisterna latte propone solo prodotti supportati",function()
@@ -167,14 +308,14 @@ check("spostare le frecce non avvia prima di Applica",function()
     eq(SmartAutoFill:getAssignment(a,1),nil);eq(SmartAutoFill.enabled,false);truth(s.targetDirty)
 end)
 check("Applica assegna solo il mezzo scelto e lo attiva",function()
-    local a,b=object("A","a"),object("B","b");reset({a,b});local s=open();s:onCard2();choose(s,"BARLEY")
+    local a,b=object("A","a"),object("B","b");reset({a,b});local s=open();s:onRow2();choose(s,"BARLEY")
     truth(s:onApplyTarget());eq(SmartAutoFill:getAssignment(b,1).name,"BARLEY");eq(SmartAutoFill:getAssignment(a,1),nil)
     truth(SmartAutoFill.enabled)
 end)
 check("scelte latte liquame e sfuso coesistono nel menu",function()
     local a=object("A latte","a",nil,{[4]=true});local b=object("B liquame","b",nil,{[5]=true});local c=object("C sfuso","c")
-    reset({a,b,c});local s=open();choose(s,"MILK");s:onApplyTarget();s:onCard2();choose(s,"LIQUIDMANURE");s:onApplyTarget()
-    s:onCard3();choose(s,"WHEAT");s:onApplyTarget();eq(SmartAutoFill:countAssignments(),3)
+    reset({a,b,c});local s=open();choose(s,"MILK");s:onApplyTarget();s:onRow2();choose(s,"LIQUIDMANURE");s:onApplyTarget()
+    s:onRow3();choose(s,"WHEAT");s:onApplyTarget();eq(SmartAutoFill:countAssignments(),3)
     eq(SmartAutoFill:getAssignment(a,1).name,"MILK");eq(SmartAutoFill:getAssignment(b,1).name,"LIQUIDMANURE")
 end)
 check("cambiare compartimento indirizza il proprio indice",function()
@@ -222,18 +363,18 @@ check("aggiornare elenco elimina mezzi venduti e draft",function()
     eq(#s.vehicles,0);eq(s.targetDirty,false)
 end)
 check("chiudere scarta draft non applicati e libera riferimenti",function()
-    local a=object("A","a");reset({a});local s=open();choose(s,"WHEAT");s:onClickBack()
+    local a=object("A","a");reset({a});local s=open();choose(s,"WHEAT");g_gui:showGui("")
     eq(s.isOpen,false);eq(#s.vehicles,0);eq(SmartAutoFill:getAssignment(a,1),nil)
 end)
 check("riaprire riusa la GUI ma ricostruisce i dati della partita",function()
-    reset({object("A","a")});local s=open();local count=loadCount;s:onClickBack()
-    g_currentMission.vehicleSystem.vehicles={object("Nuovo","nuovo")};open();eq(loadCount,count);eq(s.vehicles[1].id,"nuovo")
+    reset({object("A","a")});local s=open();local count=loadCount;g_gui:showGui("")
+    g_currentMission.vehicleSystem.vehicles={object("Nuovo","nuovo")};open();eq(loadCount,count);eq(s.vehicles[1].object.uniqueId,"nuovo")
 end)
 check("partita successiva non conserva schede della precedente",function()
-    reset({object("A","a")});open();reset({object("B","b")});local s=open();eq(#s.vehicles,1);eq(s.vehicles[1].id,"b")
+    reset({object("A","a")});open();reset({object("B","b")});local s=open();eq(#s.vehicles,1);eq(s.vehicles[1].object.uniqueId,"b")
 end)
 check("GUI inglese usa etichette inglesi",function()
-    reset();g_languageShort="en";local s=open();truth(has(s.titleText.text,"YOUR FLEET"));eq(s.saveButton.text,"Apply and save choices")
+    reset();g_languageShort="en";local s=open();eq(s.fleetTitle.text,"Your fleet");eq(s.saveButton.text,"Apply and save choices")
 end)
 check("stato di errore protegge applicazione specifica",function()
     reset({object("A","a")});SmartAutoFill.runtimeError=true;local s=open();truth(s.applyButton.disabled)

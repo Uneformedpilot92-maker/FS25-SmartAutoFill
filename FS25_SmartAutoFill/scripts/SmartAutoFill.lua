@@ -1,10 +1,10 @@
--- FS25 Smart AutoFill 0.7.1.0 - laboratorio single-player.
+-- FS25 Smart AutoFill 1.0.0.0 - laboratorio single-player.
 -- Derivato dal prototipo 0.1 recuperato; il pacchetto 0.2 non era disponibile.
 -- La motrice NON serve: osserviamo le fill unit gia' rilevate da LoadTrigger.
 -- FS25 trasferisce i litri. Qui decidiamo soltanto quando avviare/arrestare.
 
 SmartAutoFill = {
-    VERSION = "0.7.1.0",
+    VERSION = "1.0.0.0",
     enabled = false,
     preferredFillType = nil,
     preferredName = nil,

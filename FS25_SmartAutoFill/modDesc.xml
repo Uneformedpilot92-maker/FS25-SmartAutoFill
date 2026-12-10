@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
 <modDesc descVersion="104">
     <author>Smart AutoFill - progetto didattico</author>
-    <version>0.7.1.0</version>
+    <version>1.0.0.0</version>
     <title>
         <en>Smart AutoFill</en>
         <it>Smart AutoFill</it>
     </title>
     <description>
-        <en>Single-player bulk and liquid autofill. Text menu for owned trailers, containers and tanks. Saved choices per savegame, 60 s unloading cooldown with a small countdown above the speedometer. Ctrl + Alt + F.</en>
-        <it>Autofill single-player di sfusi e liquidi. Menu testuale dei rimorchi, container e cisterne acquistati. Scelte salvate per partita, pausa scarico 60 s con countdown sopra il tachimetro. Ctrl + Alt + F.</it>
+        <en>Single-player bulk and liquid autofill. Pause menu tab for owned trailers, containers and tanks. Saved choices per savegame, 60 s unloading cooldown with a small countdown above the speedometer. Ctrl + Alt + F.</en>
+        <it>Autofill single-player di sfusi e liquidi. Scheda nel menu di pausa per rimorchi, container e cisterne acquistati. Scelte salvate per partita, pausa scarico 60 s con countdown sopra il tachimetro. Ctrl + Alt + F.</it>
     </description>
     <iconFilename>icon.dds</iconFilename>
     <multiplayer supported="false" />

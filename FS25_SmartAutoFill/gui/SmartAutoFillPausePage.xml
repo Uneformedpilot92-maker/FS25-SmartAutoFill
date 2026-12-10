@@ -1,0 +1,235 @@
+<?xml version='1.0' encoding='utf-8'?>
+<GUI name="SmartAutoFillPausePage" onCreate="onCreate">
+    <GuiElement profile="fs25_menuContainer">
+        <GuiElement profile="fs25_menuHeaderPanel">
+            <Bitmap profile="fs25_menuHeaderIconBg">
+                <Bitmap profile="safFleetHeaderIcon" id="headerIcon" size="42px 42px" />
+            </Bitmap>
+            <Text profile="fs25_menuHeaderTitle" id="titleText" size="620px 42px" text="Smart AutoFill" />
+        </GuiElement>
+        <GuiElement profile="safFleetContent" size="1504px 780px" id="pageContent">
+            <Text profile="safFleetSmallText" id="statusText" position="2px 0px" size="1464px 28px" text="" />
+            <Bitmap profile="safFleetLine" id="line1" position="0px -40px" size="1468px 2px" />
+            <Text profile="safFleetHeading" id="fleetTitle" position="0px -56px" size="784px 34px" text="" />
+            <Text profile="safFleetHeading" id="setupTitle" position="828px -56px" size="640px 34px" text="" />
+            <Text profile="safFleetTableHeading" id="listVehicleColumn" position="14px -98px" size="292px 36px" text="" />
+            <Text profile="safFleetTableHeading" id="listProductColumn" position="330px -98px" size="292px 36px" text="" />
+            <Text profile="safFleetRightHeading" id="listCapacityColumn" position="642px -98px" size="128px 36px" text="" />
+            <Bitmap profile="safFleetLine" id="listHeaderLine" position="0px -134px" size="784px 2px" />
+            <Button profile="safFleetRow" id="row1" onClick="onRow1" text="" position="0px -136px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection1" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName1" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo1" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts1" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity1" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider1" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Button profile="safFleetRow" id="row2" onClick="onRow2" text="" position="0px -209px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection2" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName2" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo2" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts2" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity2" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider2" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Button profile="safFleetRow" id="row3" onClick="onRow3" text="" position="0px -282px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection3" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName3" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo3" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts3" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity3" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider3" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Button profile="safFleetRow" id="row4" onClick="onRow4" text="" position="0px -355px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection4" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName4" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo4" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts4" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity4" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider4" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Button profile="safFleetRow" id="row5" onClick="onRow5" text="" position="0px -428px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection5" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName5" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo5" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts5" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity5" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider5" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Button profile="safFleetRow" id="row6" onClick="onRow6" text="" position="0px -501px" size="784px 73px">
+                <Bitmap profile="safFleetSelectedRow" id="rowSelection6" visible="false" position="0px 0px" size="784px 73px" />
+                <Text profile="safFleetRowName" id="rowName6" text="" position="14px -9px" size="306px 30px" />
+                <Text profile="safFleetSmallText" id="rowInfo6" text="" position="14px -40px" size="306px 23px" />
+                <Text profile="safFleetText" id="rowProducts6" text="" position="330px -18px" size="292px 37px" />
+                <Text profile="safFleetRightMeta" id="rowCapacity6" text="" position="642px -18px" size="128px 37px" />
+                <Bitmap profile="safFleetRowRule" id="rowDivider6" position="0px -72px" size="784px 1px" />
+            </Button>
+            <Text profile="safFleetText" id="emptyText" position="14px -158px" size="756px 68px" text="" textMaxNumLines="3" />
+            <Button profile="safFleetButton" id="previousButton" position="0px -606px" size="166px 42px" onClick="onPrevious" text="" />
+            <Text profile="safFleetCenteredText" id="pageText" position="188px -606px" size="408px 42px" text="" />
+            <Button profile="safFleetButton" id="nextButton" position="618px -606px" size="166px 42px" onClick="onNext" text="" />
+            <Text profile="safFleetVehicleName" id="vehicleName" position="828px -99px" size="640px 40px" text="" textMaxNumLines="2" />
+            <Text profile="safFleetText" id="vehicleInfo" position="828px -143px" size="640px 28px" text="" />
+            <Text profile="safFleetText" id="unitLabel" position="828px -248px" size="174px 48px" text="" />
+            <MultiTextOption profile="safFleetSelector" id="unitSelector" position="1012px -248px" size="456px 48px" onClick="onUnitChanged" />
+            <Text profile="safFleetText" id="productLabel" position="828px -312px" size="174px 48px" text="" />
+            <MultiTextOption profile="safFleetSelector" id="productSelector" position="1012px -312px" size="456px 48px" onClick="onProductChanged" />
+            <Button profile="safFleetButton" id="applyButton" position="1192px -382px" size="276px 44px" onClick="onApplyTarget" text="" />
+            <Text profile="safFleetSmallText" id="currentText" position="828px -382px" size="354px 44px" text="" />
+            <Text profile="safFleetSmallText" id="targetHint" position="828px -442px" size="640px 36px" text="" textMaxNumLines="2" />
+            <Bitmap profile="safFleetLine" id="line2" position="0px -668px" size="1468px 2px" />
+            <Bitmap profile="safFleetLine" id="settingsLine" position="828px -496px" size="640px 2px" />
+            <Text profile="safFleetHeading" id="defaultLabel" position="828px -514px" size="640px 31px" text="" />
+            <MultiTextOption profile="safFleetSelector" id="defaultSelector" position="828px -559px" size="356px 46px" onClick="onDefaultChanged" />
+            <Button profile="safFleetButton" id="applyDefaultButton" position="1194px -559px" size="274px 46px" onClick="onApplyDefault" text="" />
+            <Text profile="safFleetSmallText" id="defaultHint" position="828px -619px" size="640px 42px" text="" textMaxNumLines="2" />
+            <Button profile="safFleetButton" id="startButton" position="0px -720px" size="248px 50px" onClick="onStart" text="" />
+            <Button profile="safFleetButton" id="stopButton" position="262px -720px" size="230px 50px" onClick="onStop" text="" />
+            <Button profile="safFleetPrimaryButton" id="saveButton" position="1128px -720px" size="340px 50px" onClick="onSave" text="" />
+            <Button profile="safFleetButton" id="refreshButton" position="506px -720px" size="230px 50px" onClick="onRefresh" text="" />
+            <Text profile="safFleetSmallText" id="messageText" position="2px -682px" size="1464px 28px" text="" />
+            <Text profile="safFleetSmallText" id="vehicleChoices" position="828px -173px" size="640px 24px" text="" />
+        </GuiElement>
+    </GuiElement>
+    <GUIProfiles>
+        <Profile name="safFleetContent" extends="baseReference">
+            <anchors value="0.5 0.5 1 1" />
+            <pivot value="0.5 1" />
+            <position value="0px -90px" />
+            <handleFocus value="false" />
+        </Profile>
+        <Profile name="safFleetHeaderIcon" extends="baseReference">
+            <anchors value="0.5 0.5 0.5 0.5" />
+            <pivot value="0.5 0.5" />
+            <imageColor value="0.95 0.99 0.93 1" />
+            <imageSliceId value="noSlice" />
+        </Profile>
+        <Profile name="safFleetLine" extends="baseReference">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <imageColor value="0.24 0.29 0.34 1" />
+            <imageSliceId value="noSlice" />
+        </Profile>
+        <Profile name="safFleetText" extends="fs25_textDefault">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <textSize value="20px" />
+            <textColor value="0.94 0.95 0.96 1" />
+            <textAlignment value="left" />
+            <textVerticalAlignment value="middle" />
+            <textOffset value="0px 0px" />
+            <textUpperCase value="false" />
+            <textAutoWidth value="false" />
+            <textLayoutMode value="scrolling" />
+            <textScrollOnFocusOnly value="false" />
+            <textMaxNumLines value="1" />
+            <handleFocus value="false" />
+        </Profile>
+        <Profile name="safFleetHeading" extends="safFleetText">
+            <textSize value="23px" />
+            <textBold value="true" />
+            <textColor value="0.76 0.87 0.40 1" />
+        </Profile>
+        <Profile name="safFleetSmallText" extends="safFleetText">
+            <textSize value="18px" />
+            <textColor value="0.71 0.76 0.8 1" />
+        </Profile>
+        <Profile name="safFleetCenteredText" extends="safFleetText">
+            <textAlignment value="center" />
+        </Profile>
+        <Profile name="safFleetButton" extends="safFleetText">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <textSize value="20px" />
+            <textBold value="true" />
+            <textAlignment value="center" />
+            <textVerticalAlignment value="middle" />
+            <textUpperCase value="false" />
+            <textOffset value="0px 0px" />
+            <textColor value="0.96 0.98 0.96 1" />
+            <textFocusedColor value="1 1 1 1" />
+            <textHighlightedColor value="1 1 1 1" />
+            <textDisabledColor value="0.41 0.45 0.48 1" />
+            <imageSliceId value="noSlice" />
+            <imageColor value="0.16 0.20 0.24 1" />
+            <imageFocusedColor value="0.25 0.34 0.12 1" />
+            <imageHighlightedColor value="0.21 0.28 0.12 1" />
+            <imagePressedColor value="0.29 0.38 0.13 1" />
+            <imageDisabledColor value="0.09 0.11 0.13 1" />
+            <iconSliceId value="noSlice" />
+            <iconSize value="0px 0px" />
+            <handleFocus value="true" />
+            <focusOnHighlight value="true" />
+        </Profile>
+        <Profile name="safFleetRow" extends="safFleetButton">
+            <imageColor value="0 0 0 0" />
+            <imageFocusedColor value="0.20 0.29 0.15 1" />
+            <imageHighlightedColor value="0.17 0.24 0.14 1" />
+            <imagePressedColor value="0.25 0.35 0.13 1" />
+            <drawChildrenLast value="true" />
+        </Profile>
+        <Profile name="safFleetRowName" extends="safFleetText">
+            <textSize value="22px" />
+            <textBold value="true" />
+        </Profile>
+        <Profile name="safFleetTableHeading" extends="safFleetHeading">
+            <textSize value="17px" />
+            <textUpperCase value="true" />
+        </Profile>
+        <Profile name="safFleetRightHeading" extends="safFleetTableHeading">
+            <textAlignment value="right" />
+        </Profile>
+        <Profile name="safFleetSelector" extends="baseReference">
+            <anchors value="0 0 1 1" />
+            <pivot value="0 1" />
+            <wrap value="true" />
+            <autoAddDefaultElements value="true" />
+            <defaultProfileButtonLeft value="safFleetArrowLeft" />
+            <defaultProfileButtonRight value="safFleetArrowRight" />
+            <defaultProfileText value="safFleetOptionText" />
+            <handleFocus value="true" />
+            <focusOnHighlight value="true" />
+        </Profile>
+        <Profile name="safFleetArrowLeft" extends="safFleetButton">
+            <anchors value="0 0 0.5 0.5" />
+            <pivot value="0 0.5" />
+            <size value="48px 44px" />
+            <text value="&lt;" />
+            <clickSound value="NONE" />
+        </Profile>
+        <Profile name="safFleetArrowRight" extends="safFleetArrowLeft">
+            <anchors value="1 1 0.5 0.5" />
+            <pivot value="1 0.5" />
+            <text value="&gt;" />
+        </Profile>
+        <Profile name="safFleetOptionText" extends="safFleetCenteredText">
+            <anchors value="0 1 0.5 0.5" />
+            <pivot value="0.5 0.5" />
+            <size value="100% 100%" />
+            <absoluteSizeOffset value="100px 0px" />
+        </Profile>
+        <Profile name="safFleetSelectedRow" extends="safFleetLine">
+            <imageColor value="0.29 0.39 0.16 0.75" />
+        </Profile>
+        <Profile name="safFleetRowRule" extends="safFleetLine">
+            <imageColor value="0.24 0.32 0.28 1" />
+        </Profile>
+        <Profile name="safFleetRightMeta" extends="safFleetSmallText">
+            <textAlignment value="right" />
+        </Profile>
+        <Profile name="safFleetVehicleName" extends="safFleetText">
+            <textSize value="28px" />
+            <textBold value="true" />
+        </Profile>
+        <Profile name="safFleetPrimaryButton" extends="safFleetButton">
+            <imageColor value="0.66 0.80 0.23 1" />
+            <imageFocusedColor value="0.79 0.89 0.38 1" />
+            <imageHighlightedColor value="0.74 0.86 0.32 1" />
+            <imagePressedColor value="0.53 0.68 0.17 1" />
+            <textColor value="0.10 0.12 0.14 1" />
+            <textFocusedColor value="0.10 0.12 0.14 1" />
+            <textHighlightedColor value="0.10 0.12 0.14 1" />
+            <textPressedColor value="0.10 0.12 0.14 1" />
+        </Profile>
+    </GUIProfiles>
+</GUI>

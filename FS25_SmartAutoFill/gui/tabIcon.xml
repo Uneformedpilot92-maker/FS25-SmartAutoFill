@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<texture>
+    <meta>
+        <filename>tabIcon.dds</filename>
+        <size width="64" height="64" />
+    </meta>
+    <slices>
+        <slice id="saf_autofillPauseTab" uvs="0px 0px 64px 64px" />
+    </slices>
+</texture>
